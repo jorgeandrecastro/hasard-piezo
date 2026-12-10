@@ -1,8 +1,8 @@
-# hazard3-piezo
+# hasard-piezo
 
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT%20or%20Apache--2.0-blue.svg)](https://opensource.org/licenses/MIT)
 
-**Async `no_std` driver for a piezoelectric vibration sensor (digital DO output), for Hazard3 and `embedded-hal`-compatible GPIOs.**
+**Async `no_std` driver for a piezoelectric vibration sensor (digital DO output), for Hasard and `embedded-hal`-compatible GPIOs.**
 
 native async, zero allocation, zero `unsafe`, detection without polling.
 
@@ -25,23 +25,23 @@ native async, zero allocation, zero `unsafe`, detection without polling.
 
 ```toml
 [dependencies]
-hazard3-piezo = "0.3.0"
-hazard3-rp = { version = "0.2.1", features = ["rp235xa", "time-driver", "critical-section-impl"] }
+hasard-piezo = "0.3.0"
+hasard-rp = { version = "0.9", features = ["rp235xa", "time-driver", "critical-section-impl"] }
 ```
 
-The default backend uses `hazard3-time` and the Hazard3 time driver
-provided by `hazard3-rp` with its `time-driver` feature. The application must
+The default backend uses `hasard-time` and the Hasard time driver
+provided by `hasard-rp` with its `time-driver` feature. The application must
 initialize the HAL and provide an executor and a critical section
 implementation suited to the target.
 
 For the official Embassy backend, select instead:
 
 ```toml
-hazard3-piezo = { version = "0.3.0", default-features = false, features = ["time-upstream"] }
+hasard-piezo = { version = "0.3.0", default-features = false, features = ["time-upstream"] }
 ```
 
 The selected backend requires a compatible time driver and executor. The two
-time features are mutually exclusive. Use `hazard3_piezo::Duration` to
+time features are mutually exclusive. Use `hasard_piezo::Duration` to
 get the type corresponding to the selected backend.
 
 The migration changes the API: `PiezoVibration` is generic over the pin;
@@ -71,9 +71,9 @@ require mutable access.
 ### Initializing the driver on RP2350
 
 ```rust,ignore
-// The Rust crate name for hazard3-rp is embassy_rp.
+// The Rust crate name for hasard-rp is embassy_rp.
 use embassy_rp::{bind_interrupts, gpio::{self, Input, Pull}, peripherals};
-use hazard3_piezo::PiezoVibration;
+use hasard_piezo::PiezoVibration;
 
 bind_interrupts!(struct Irqs {
     IO_IRQ_BANK0 => gpio::InterruptHandler<peripherals::PIN_7>;
@@ -130,10 +130,10 @@ several times for a single physical impact. **Wait for the signal to go low**
 before listening again:
 
 ```rust
-use hazard3_piezo::{signals::VIBRATION_SIGNAL, Duration, PiezoVibration};
+use hasard_piezo::{signals::VIBRATION_SIGNAL, Duration, PiezoVibration};
 use embassy_rp::{gpio::Input, mode::Async};
 
-async fn piezo_monitor_task(mut piezo: PiezoVibration<Input<'static, Async>>) -> Result<(), hazard3_piezo::PiezoError> {
+async fn piezo_monitor_task(mut piezo: PiezoVibration<Input<'static, Async>>) -> Result<(), hasard_piezo::PiezoError> {
     loop {
         let event = piezo.wait_for_vibration().await?;
         VIBRATION_SIGNAL.signal(event.count);
@@ -142,7 +142,7 @@ async fn piezo_monitor_task(mut piezo: PiezoVibration<Input<'static, Async>>) ->
         // with a safety timeout to avoid getting stuck
         // if the sensor stays electrically high for an abnormally long time.
         match piezo.wait_for_silence_timeout(Duration::from_millis(200)).await {
-            Ok(()) | Err(hazard3_piezo::PiezoError::Timeout) => {}
+            Ok(()) | Err(hasard_piezo::PiezoError::Timeout) => {}
             Err(error) => return Err(error),
         }
     }
@@ -152,7 +152,7 @@ async fn piezo_monitor_task(mut piezo: PiezoVibration<Input<'static, Async>>) ->
 ### With a timeout
 
 ```rust
-use hazard3_piezo::{Duration, PiezoError};
+use hasard_piezo::{Duration, PiezoError};
 
 match piezo.wait_for_vibration_timeout(Duration::from_secs(5)).await {
     Ok(event) => {
@@ -210,7 +210,7 @@ piezo.reset_count();
 ### Counting over a time window
 
 ```rust
-use hazard3_piezo::Duration;
+use hasard_piezo::Duration;
 
 // Wait 2 seconds, then read the change in the counter.
 // This method does not detect vibrations itself.
@@ -230,7 +230,7 @@ a separate task and share its result instead.
 Safe to use from interrupts (`CriticalSectionRawMutex`).
 
 ```rust
-use hazard3_piezo::signals::VIBRATION_SIGNAL;
+use hasard_piezo::signals::VIBRATION_SIGNAL;
 
 // Producer task
 let event = piezo.wait_for_vibration().await?;
@@ -251,7 +251,7 @@ async fn alert_task() {
 ---
 
 ## 🏗️ Project structure
-hazard3-piezo/
+hasard-piezo/
 
 ├── Cargo.toml
 

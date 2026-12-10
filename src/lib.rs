@@ -1,9 +1,9 @@
-//! # hazard3-piezo
+//! # hasard-piezo
 //!
 //! Async `no_std` driver for a piezoelectric vibration sensor (DO).
 //!
 //! Compatible with pins implementing `embedded-hal` and
-//! `embedded-hal-async`, including `hazard3-rp` pins on RP2350.
+//! `embedded-hal-async`, including `hasard-rp` pins on RP2350.
 //!
 //! ## Features
 //! - Native async through the `embedded-hal-async` GPIO `Wait` trait
@@ -13,13 +13,13 @@
 //! - Compatible with global inter-task signals
 //! - Zero allocation, zero `unsafe`
 //!
-//! The default time backend is `hazard3-time`. For upstream Embassy,
+//! The default time backend is `hasard-time`. For upstream Embassy,
 //! disable default features and enable `time-upstream`. The application
 //! must provide the corresponding time driver.
 //!
 //! ## Minimal example
 //! ```rust,ignore
-//! use hazard3_piezo::PiezoVibration;
+//! use hasard_piezo::PiezoVibration;
 //! // pin: an already configured async GPIO input
 //! let mut piezo = PiezoVibration::new(pin);
 //!
@@ -44,15 +44,15 @@ pub mod signals;
 
 pub use error::PiezoError;
 
-#[cfg(all(feature = "time-hazard3", feature = "time-upstream"))]
-compile_error!("Les features \"time-hazard3\" et \"time-upstream\" sont exclusives.");
-#[cfg(not(any(feature = "time-hazard3", feature = "time-upstream")))]
-compile_error!("Activer une feature temporelle : \"time-hazard3\" ou \"time-upstream\".");
+#[cfg(all(feature = "time-hasard", feature = "time-upstream"))]
+compile_error!("Les features \"time-hasard\" et \"time-upstream\" sont exclusives.");
+#[cfg(not(any(feature = "time-hasard", feature = "time-upstream")))]
+compile_error!("Activer une feature temporelle : \"time-hasard\" ou \"time-upstream\".");
 
 #[cfg(feature = "time-upstream")]
 use embassy_time as time_backend;
-#[cfg(all(feature = "time-hazard3", not(feature = "time-upstream")))]
-use time_hazard3_backend as time_backend;
+#[cfg(all(feature = "time-hasard", not(feature = "time-upstream")))]
+use time_hasard_backend as time_backend;
 
 use embedded_hal::digital::InputPin;
 use embedded_hal_async::digital::Wait;
@@ -287,7 +287,7 @@ mod tests {
     };
     use embedded_hal::digital::{ErrorKind, ErrorType};
     use std::rc::Rc;
-    use time_hazard3_backend::{Duration as MockDuration, MockDriver};
+    use time_hasard_backend::{Duration as MockDuration, MockDriver};
 
     #[derive(Default)]
     struct PinState {
